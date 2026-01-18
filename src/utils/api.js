@@ -78,7 +78,8 @@ const createApiClients = async () => {
 
   return {
     authApi: new ApiClient(config.authApiUrl, config),
-    productApi: new ApiClient(`${config.apiBaseUrl}/${config.tenantName}`, config)
+    productApi: new ApiClient(`${config.productApiUrl}/${config.tenantName}`, config),
+    legacyApi: new ApiClient(config.legacyApiUrl, config)
   }
 }
 
@@ -115,4 +116,9 @@ export const getAuthApi = async () => {
 export const getProductApi = async () => {
   const clients = await getApiClients()
   return clients.productApi
+}
+
+export const getLegacyApi = async () => {
+  const clients = await getApiClients()
+  return clients.legacyApi
 }

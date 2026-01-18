@@ -20,7 +20,8 @@ export const useTenantConfigStore = defineStore('tenantConfig', () => {
     createdAt: null,
     environment: 'local',
     authApiUrl: '',
-    apiBaseUrl: ''
+    productApiUrl: '',
+    legacyApiUrl: ''
   })
 
   const loading = ref(false)
@@ -60,19 +61,6 @@ export const useTenantConfigStore = defineStore('tenantConfig', () => {
       }
 
       // For other errors, use fallback acme configuration
-      // Detect if we're in local or deployed environment
-      const hostname = window.location.hostname
-      const isLocal = hostname === 'localhost' || hostname === '127.0.0.1'
-
-      let apiGatewayUrl
-      if (process.env.VUE_APP_API_GATEWAY_URL) {
-        apiGatewayUrl = process.env.VUE_APP_API_GATEWAY_URL
-      } else if (isLocal) {
-        apiGatewayUrl = 'http://localhost:5008'
-      } else {
-        apiGatewayUrl = 'http://api.k8s.demodeck.xyz'
-      }
-
       config.value = {
         ...config.value,
         tenantName: 'acme',
@@ -80,8 +68,9 @@ export const useTenantConfigStore = defineStore('tenantConfig', () => {
         primaryColor: '#dc2626',
         logoUrl: '/logos/acme-logo.png',
         environment: 'fallback',
-        authApiUrl: `${apiGatewayUrl}/auth`,
-        apiBaseUrl: `${apiGatewayUrl}/product`
+        authApiUrl: 'http://localhost:5130',
+        productApiUrl: 'http://localhost:5142',
+        legacyApiUrl: 'http://localhost:8080'
       }
 
       setTenantStyling(config.value)

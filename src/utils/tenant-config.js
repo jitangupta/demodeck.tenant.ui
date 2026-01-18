@@ -1,6 +1,6 @@
 const getTenantAndEnvironmentFromUrl = () => {
   const hostname = window.location.hostname
-  // const hostname = "acme.qa.k8s.demodeck.xyz" // Development override 
+  // const hostname = "acme.qa.k8s.demodeck.xyz" // Development override
 
   // For local development: use acme tenant
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
@@ -44,19 +44,31 @@ const getTenantAndEnvironmentFromUrl = () => {
   }
 }
 
+// Get API URLs based on environment
+const getApiUrls = (environment) => {
+  if (environment === 'local') {
+    return {
+      tenantApiUrl: process.env.VUE_APP_TENANT_API_URL || 'http://localhost:5121',
+      authApiUrl: process.env.VUE_APP_AUTH_API_URL || 'http://localhost:5130',
+      productApiUrl: process.env.VUE_APP_PRODUCT_API_URL || 'http://localhost:5142',
+      legacyApiUrl: process.env.VUE_APP_LEGACY_API_URL || 'http://localhost:8080'
+    }
+  }
+
+  // For deployed environments (production, qa, staging, etc.)
+  return {
+    tenantApiUrl: 'http://tenant-api.k8s.demodeck.xyz',
+    authApiUrl: 'http://auth-api.k8s.demodeck.xyz',
+    productApiUrl: 'http://product-api.k8s.demodeck.xyz',
+    legacyApiUrl: 'http://legacy-api.k8s.demodeck.xyz'
+  }
+}
+
 const fetchTenantConfigFromApi = async (tenantName, environment) => {
   try {
-    // Determine API gateway URL based on environment
-    let apiGatewayUrl
-    if (process.env.VUE_APP_API_GATEWAY_URL) {
-      apiGatewayUrl = process.env.VUE_APP_API_GATEWAY_URL
-    } else if (environment === 'local') {
-      apiGatewayUrl = 'http://localhost:5008'
-    } else {
-      apiGatewayUrl = 'http://api.k8s.demodeck.xyz'
-    }
+    const apiUrls = getApiUrls(environment)
 
-    const response = await fetch(`${apiGatewayUrl}/tenant/api/tenant/${tenantName}?environment=${environment}`, {
+    const response = await fetch(`${apiUrls.tenantApiUrl}/api/tenant/${tenantName}?environment=${environment}`, {
       headers: {
         'X-Tenant': tenantName
       }
@@ -83,8 +95,9 @@ const fetchTenantConfigFromApi = async (tenantName, environment) => {
         currentVersion: tenantData.currentVersion,
         customHeaders: tenantData.customHeaders,
         createdAt: tenantData.createdAt,
-        authApiUrl: `${apiGatewayUrl}/auth`,
-        apiBaseUrl: `${apiGatewayUrl}/product`
+        authApiUrl: apiUrls.authApiUrl,
+        productApiUrl: apiUrls.productApiUrl,
+        legacyApiUrl: apiUrls.legacyApiUrl
       }
     }
 
@@ -101,17 +114,7 @@ const getDefaultTenantConfig = (tenantName, environment) => {
     ? 'Acme Corporation'
     : process.env.VUE_APP_TITLE || `${tenantName.charAt(0).toUpperCase() + tenantName.slice(1)} Portal`
 
-  // Determine API gateway URL based on environment
-  // Environment variable takes precedence, otherwise use environment-specific defaults
-  let apiGatewayUrl
-  if (process.env.VUE_APP_API_GATEWAY_URL) {
-    apiGatewayUrl = process.env.VUE_APP_API_GATEWAY_URL
-  } else if (environment === 'local') {
-    apiGatewayUrl = 'http://localhost:5008'
-  } else {
-    // For deployed environments (qa, staging, production, etc.)
-    apiGatewayUrl = 'http://api.k8s.demodeck.xyz'
-  }
+  const apiUrls = getApiUrls(environment)
 
   return {
     tenantName,
@@ -119,8 +122,9 @@ const getDefaultTenantConfig = (tenantName, environment) => {
     displayName: defaultTitle,
     primaryColor: process.env.VUE_APP_PRIMARY_COLOR || '#dc2626',
     logoUrl: process.env.VUE_APP_LOGO_URL || `/logos/${tenantName}-logo.png`,
-    authApiUrl: `${apiGatewayUrl}/auth`,
-    apiBaseUrl: `${apiGatewayUrl}/product`,
+    authApiUrl: apiUrls.authApiUrl,
+    productApiUrl: apiUrls.productApiUrl,
+    legacyApiUrl: apiUrls.legacyApiUrl,
     // Default values for other tenant properties
     tenantId: `tnt_${tenantName}001`,
     isActive: true,
