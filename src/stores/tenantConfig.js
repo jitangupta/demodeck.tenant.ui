@@ -20,8 +20,7 @@ export const useTenantConfigStore = defineStore('tenantConfig', () => {
     createdAt: null,
     environment: 'local',
     authApiUrl: '',
-    productApiUrl: '',
-    legacyApiUrl: ''
+    productApiUrl: ''
   })
 
   const loading = ref(false)
@@ -69,8 +68,7 @@ export const useTenantConfigStore = defineStore('tenantConfig', () => {
         logoUrl: '/logos/acme-logo.png',
         environment: 'fallback',
         authApiUrl: 'http://localhost:5130',
-        productApiUrl: 'http://localhost:5142',
-        legacyApiUrl: 'http://localhost:8080'
+        productApiUrl: 'http://localhost:5142'
       }
 
       setTenantStyling(config.value)

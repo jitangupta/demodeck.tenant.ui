@@ -50,8 +50,7 @@ const getApiUrls = (environment) => {
     return {
       tenantApiUrl: process.env.VUE_APP_TENANT_API_URL || 'http://localhost:5121',
       authApiUrl: process.env.VUE_APP_AUTH_API_URL || 'http://localhost:5130',
-      productApiUrl: process.env.VUE_APP_PRODUCT_API_URL || 'http://localhost:5142',
-      legacyApiUrl: process.env.VUE_APP_LEGACY_API_URL || 'http://localhost:8080'
+      productApiUrl: process.env.VUE_APP_PRODUCT_API_URL || 'http://localhost:5142'
     }
   }
 
@@ -59,8 +58,7 @@ const getApiUrls = (environment) => {
   return {
     tenantApiUrl: 'http://tenant-api.k8s.demodeck.xyz',
     authApiUrl: 'http://auth-api.k8s.demodeck.xyz',
-    productApiUrl: 'http://product-api.k8s.demodeck.xyz',
-    legacyApiUrl: 'http://legacy-api.k8s.demodeck.xyz'
+    productApiUrl: 'http://product-api.k8s.demodeck.xyz'
   }
 }
 
@@ -97,7 +95,6 @@ const fetchTenantConfigFromApi = async (tenantName, environment) => {
         createdAt: tenantData.createdAt,
         authApiUrl: apiUrls.authApiUrl,
         productApiUrl: apiUrls.productApiUrl,
-        legacyApiUrl: apiUrls.legacyApiUrl
       }
     }
 
@@ -124,7 +121,6 @@ const getDefaultTenantConfig = (tenantName, environment) => {
     logoUrl: process.env.VUE_APP_LOGO_URL || `/logos/${tenantName}-logo.png`,
     authApiUrl: apiUrls.authApiUrl,
     productApiUrl: apiUrls.productApiUrl,
-    legacyApiUrl: apiUrls.legacyApiUrl,
     // Default values for other tenant properties
     tenantId: `tnt_${tenantName}001`,
     isActive: true,
